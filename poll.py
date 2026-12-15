@@ -255,14 +255,24 @@ def src_channel(name):
 # ---------- відправка і стан ----------
 
 def send(text):
-    r = requests.post(
-        f"https://api.telegram.org/bot{TOKEN}/sendMessage",
-        data={"chat_id": CHAT_ID, "text": text},
-        timeout=30,
-    )
-    if not r.ok:
+    for attempt in range(3):
+        r = requests.post(
+            f"https://api.telegram.org/bot{TOKEN}/sendMessage",
+            data={"chat_id": CHAT_ID, "text": text},
+            timeout=30,
+        )
+        if r.ok:
+            return True
         print(f"Telegram помилка: {r.status_code} {r.text}", file=sys.stderr)
-    return r.ok
+        if r.status_code == 429:  # ліміт Telegram: у групу не більше ~20 повідомлень на хвилину
+            try:
+                wait = int(r.json().get("parameters", {}).get("retry_after", 5))
+            except Exception:
+                wait = 5
+            time.sleep(min(wait, 40) + 1)
+            continue
+        return False
+    return False
 
 
 def format_item(item):
@@ -326,15 +336,19 @@ def main():
             save_state(state)
             continue
 
-        new = [it for it in items if it["key"] not in seen and it.get("url")]
+        def known(it):
+            # перевіряємо і новий ключ, і повне посилання (так записував старий формат seen.json)
+            return it["key"] in seen or it.get("url") in seen
+
+        new = [it for it in items if it.get("url") and not known(it)]
         for it in reversed(new):  # старіші першими, найновіше останнім
-            if it["key"] in seen:  # те саме з іншого джерела вже надіслано
+            if known(it):  # те саме з іншого джерела вже надіслано
                 continue
             if send(format_item(it)):
                 state.append(it["key"])
                 seen.add(it["key"])
                 save_state(state)
-            time.sleep(1)
+            time.sleep(3)
         print(f"[{name}] на сторінці: {len(items)}, нових: {len(new)}")
 
     if report:
