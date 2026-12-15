@@ -1,0 +1,19 @@
+# Публічні телеграм-канали з оголошеннями. Одне ім'я на рядок.
+# Підходить і @назва, і посилання t.me/назва. Рядки з # ігноруються.
+# У повідомленні має бути слово «оренд…», інакше пост пропускається.
+orenda_kvartur_sheptytskyi
+nerukhomistsheptytskyi
+orendaprodazhMaryana
+orendari_sheptytskyi
+SMARTIN_CHERVONOHRAD
+RENTUA_CHERVONOHRAD
+domua_chervonohrad
+rieltor_sokolyk
+neryhomist_ivanusa_rieltor
+neruxomist
+vlasniki_sheptytskyi
+chervonogradnerykhomist23
+realtyin_sheptytskyi
+balutska_neruhomist_sheptytskyi
+nelya_neruhomist
+# DIMIN_SHEPTYTSKYI не відкривається як публічний канал, тому пропущений
